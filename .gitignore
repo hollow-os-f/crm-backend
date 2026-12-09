@@ -1,0 +1,11 @@
+# Rust / Cargo 编译产物
+target/
+
+# 环境变量（.env.example 会被提交，真实 .env 不提交）
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
