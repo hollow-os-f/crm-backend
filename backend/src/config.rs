@@ -1,0 +1,38 @@
+use std::env;
+
+pub struct Config {
+    pub database_url: String,
+    pub jwt_secret: String,
+    pub port: u16,
+    pub admin_username: String,
+    pub admin_password: String,
+    pub admin_email: String,
+    pub static_dir: Option<String>,
+}
+
+
+impl Config {
+    pub fn from_env() -> Self{
+        Self{
+            database_url: required("DATABASE_URL"),
+            jwt_secret: required("JWT_SECRET"),
+            port: env::var("PORT")
+                .ok()
+                .and_then(|p|p.parse().ok())
+                .unwrap_or(3000)  ,
+            admin_username: env::var("ADMIN_USERNAME")
+                .unwrap_or_else(|_| "Admin".into()),
+            admin_password: env::var("ADMIN_PASSWORD")
+                .unwrap_or_else(|_| "admin123456".into()),
+            admin_email: env::var("ADMIN_EMAIL")
+                .unwrap_or_else(|_| "admin@crm.local".into()),
+            static_dir: env::var("STATIC_DIR")
+                .ok()
+                .filter(|s| !s.is_empty()),
+        }
+    }
+}
+
+fn required(name: &str) -> String{
+    env::var(name).unwrap_or_else(|_| panic!("{} environment variable is required", name))
+}
